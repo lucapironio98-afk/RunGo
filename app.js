@@ -911,7 +911,7 @@ const drawUse0=drawUse;drawUse=function(go){if(!pen||!pen.done)return;drawUse0(f
 /* Home su due colonne quando c'è spazio, e invito ad accedere se non ci sono ancora dati */
 const home0=home_;home_=function(){
   home0();const H=$('home');
-  if(!Web.count()){const b=document.createElement('button');b.className='item';b.id='webhi';b.innerHTML='<span class="t"><b>Qui compaiono le tue uscite</b><p>Accedi con Google in Altro per leggere il backup del telefono.</p></span><span>›</span>';b.onclick=()=>tab('set');H.prepend(b)}
+  if(!Web.date()){const b=document.createElement('button');b.className='item';b.id='webhi';b.innerHTML='<span class="t"><b>Qui compaiono le tue uscite</b><p>Accedi con Google in Altro per leggere il backup del telefono.</p></span><span>›</span>';b.onclick=()=>tab('set');H.prepend(b)}
   if(!wide.matches)return;
   const four=H.querySelector('.four'),last=$('hlast'),title=last&&last.previousElementSibling,l=document.createElement('div'),r=document.createElement('div');l.className=r.className='col';
   const right=[four,title,last].filter(x=>x),hi=$('webhi'),left=[...H.children].filter(x=>!right.includes(x)&&x!==hi);
