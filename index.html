@@ -791,6 +791,14 @@ textarea{width:100%;margin-top:4px;padding:13px;border-radius:12px;border:1px so
 #pdata :disabled,#goal:disabled,#dshoe select:disabled,#ddiary :disabled{opacity:.75;cursor:default}
 button,.item{cursor:pointer}
 svg.line12{max-height:300px}
+#find{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:10px;color:var(--muted)}#find:focus-within{border-color:var(--lime)}
+#find svg{width:18px;height:18px;flex:none}#find input{flex:1;min-width:0;background:none!important;border:0!important;outline:0;color:var(--text);font:inherit;font-size:16px;padding:10px 0;margin:0}#find input::-webkit-search-cancel-button{display:none}
+#qx{flex:none;background:none;border:0;color:var(--muted);padding:6px;font-size:15px;width:auto}
+#hits{max-height:min(46vh,340px);overflow:auto;margin:-4px 0 4px}#hits button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;color:var(--text);font-size:14px}#hits small{display:block;color:var(--muted);font-weight:400}#hits p{margin:8px 4px;color:var(--muted);font-size:14px}
+#rtop.searching>*:not(#find):not(#hits){display:none!important}
+#fix{display:flex;align-items:center;background:var(--card2);border-radius:99px;padding:0 6px;margin-bottom:10px}#fix button{background:none;border:0;width:auto;padding:9px 8px;font-size:13px;color:var(--muted)}#fix #fixgo{flex:1;text-align:left;color:var(--text);font-weight:700}
+#ask{margin-top:10px;background:var(--card2);border-radius:14px;padding:12px}#ask p{margin:0 0 8px;font-size:14px;font-weight:700}#ask .row{margin:0}#ask button{padding:10px;font-size:13px;flex:1}#ask button:not(.go){background:var(--bg)}
+.pin{width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#c6f432;border:4px solid #10140a;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 @media (min-width:900px){
 body{display:grid!important;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
 nav{grid-column:1;grid-row:1/3;flex-direction:column!important;justify-content:flex-start!important;gap:6px;padding:90px 14px 14px!important;border-top:0!important;border-right:1px solid var(--line)}

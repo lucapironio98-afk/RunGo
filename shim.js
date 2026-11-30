@@ -10,7 +10,7 @@ function store(mode,f){return db().then(d=>new Promise((ok,no)=>{const t=d.trans
 let data={history:[],date:0},historyText='[]';
 function useData(d){data=d||{history:[],date:0};historyText=JSON.stringify(data.history)}
 /* impostazioni che sul sito restano quelle del browser */
-const LOCAL=['pending','tour','props','route','mapstyle','gkey','gtype','type','saved','cvoice'];
+const LOCAL=['pending','tour','props','route','mapstyle','gkey','gtype','type','saved','cvoice','home'];
 function list(t){try{const a=JSON.parse(t);return Array.isArray(a)?a:[]}catch(e){return[]}}
 /* percorsi salvati: unione tra telefono e sito, rispettando quello che è stato tolto da una parte o dall'altra */
 function mergeSaved(phone,here,before){
@@ -34,7 +34,7 @@ function importBackup(text){
 }
 function forget(){
   list(lget('imported')).forEach(k=>lset('ui_'+k,''));
-  ['imported','savedbase','ui_saved','ui_props','ui_route'].forEach(k=>lset(k,''));
+  ['imported','savedbase','ui_saved','ui_props','ui_route','ui_home'].forEach(k=>lset(k,''));
   if(!lget('ownkey'))lset('key','');
   useData(null);return store('readwrite',s=>s.delete('backup')).catch(()=>{});
 }
@@ -68,7 +68,7 @@ async function sync(){
 /* posizione del browser */
 let seq=0;
 function locate(){
-  const n=++seq,fail=()=>{if(n===seq)locationError('Posizione non disponibile: tieni premuto sulla mappa per scegliere la partenza')};
+  const n=++seq,fail=()=>{if(n===seq)locationError('Posizione non disponibile: cerca la partenza o tieni premuto sulla mappa')};
   if(!navigator.geolocation){setTimeout(fail,0);return}
   navigator.geolocation.getCurrentPosition(p=>{if(n===seq)located(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy))},fail,{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
@@ -78,6 +78,15 @@ async function directions(reply,id,req){
   try{const r=await fetch('https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson',{method:'POST',signal:stop.signal,
     headers:{Authorization:lget('key'),'Content-Type':'application/json',Accept:'application/geo+json'},body:JSON.stringify(req)});status=r.status;body=await r.text()}catch(e){}
   clearTimeout(timer);window[reply](id,status,body);
+}
+/* ricerca di paesi e vie, con la stessa chiave dei percorsi */
+async function geocode(text,near){
+  const q='?size=6&text='+encodeURIComponent(text)+(near?'&focus.point.lat='+near[0].toFixed(3)+'&focus.point.lon='+near[1].toFixed(3):'');
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),15000);
+  const ask=path=>fetch('https://api.heigit.org/pelias/v1/'+path+q,{signal:stop.signal,headers:{Authorization:lget('key')}});
+  try{let r=await ask('autocomplete');if(r.status===404)r=await ask('search');
+    return{status:r.status,features:r.ok?(await r.json()).features||[]:[]}}
+  catch(e){return{status:0,features:[]}}finally{clearTimeout(timer)}
 }
 let route='',wake=null;
 const nothing=()=>{};
@@ -102,7 +111,7 @@ window.Android={
   keepOn:on=>{try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>wake=w,nothing);else if(!on&&wake){wake.release();wake=null}}catch(e){}},
   cloudInfo:()=>'{"account":"","ready":false}',googleLogin:nothing,googleLogout:nothing,backupNow:nothing,checkBackup:nothing,applyBackup:nothing
 };
-window.Web={sync,forget,importBackup,mergeSaved,clientId,loadGsi,date:()=>data.date,count:()=>data.history.length,setClient:v=>lset('client',v.trim())};
+window.Web={geocode,sync,forget,importBackup,mergeSaved,clientId,loadGsi,date:()=>data.date,count:()=>data.history.length,setClient:v=>lset('client',v.trim())};
 store('readonly',s=>s.get('backup')).then(useData,()=>{}).then(()=>{
   const s=document.createElement('script');s.src='app.js';document.body.appendChild(s);
   if(clientId())loadGsi().catch(nothing);

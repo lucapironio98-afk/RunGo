@@ -907,7 +907,7 @@ function download(p){
   msg('File GPX scaricato. Sul telefono: Percorsi, Disegna percorso, Importa un file GPX.');
 }
 startRoute=function(){download(props[sel])};
-const drawUse0=drawUse;drawUse=function(go){if(!pen||!pen.done)return;drawUse0(false);if(go)download(props[sel])};
+const drawUse0=drawUse;drawUse=function(go){if(!pen||!pen.done)return;drawUse0(false);if(go)download(props[sel]);fixBar()};
 /* Home su due colonne quando c'è spazio, e invito ad accedere se non ci sono ancora dati */
 const home0=home_;home_=function(){
   home0();const H=$('home');
@@ -918,6 +918,72 @@ const home0=home_;home_=function(){
   l.append(...left);r.append(...right);H.append(l,r);
 };
 wide.addEventListener('change',()=>{if(page==='home')home_();setTimeout(()=>map.invalidateSize(),100)});
+/* partenza: ricerca di paese o via, punto sulla mappa e partenza fissa salvata in questo browser */
+const MAG='<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>';
+$('rtop').insertAdjacentHTML('afterbegin','<div id="find">'+MAG+'<input type="search" id="q" placeholder="Cerca paese o via" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Cerca paese o via"><button id="qx" aria-label="Annulla" hidden>✕</button></div><div id="hits" hidden></div>'
+  +'<div id="fix" hidden><button id="fixgo"></button><button id="fixedit">Modifica</button><button id="fixdel" aria-label="Togli la partenza fissa">✕</button></div>');
+$('rmsg').insertAdjacentHTML('beforebegin','<div id="ask" hidden><p>Partenza scelta</p><div class="row"><button id="aonce">Solo stavolta</button><button class="go" id="asave">🏠 Salva come fissa</button></div></div>');
+let fixed=null,gps=false,picked=null,found=[],qn=0,qt=0;
+function readFixed(){try{const f=JSON.parse(Android.getPref('home'));return f&&isFinite(f.lat)&&isFinite(f.lon)?f:null}catch(e){return null}}
+function atHome(){return !!(manual&&manual.home)}
+function fixBar(){$('fix').hidden=!fixed;if(!fixed)return;
+  $('fixgo').textContent=atHome()?'🏠 Partenza fissa: Casa':'🏠 Torna alla partenza fissa';$('fixdel').hidden=$('fixedit').hidden=!atHome()}
+function endSearch(){clearTimeout(qt);qn++;found=[];$('hits').hidden=true;$('hits').textContent='';$('rtop').classList.remove('searching');setTimeout(placeLoc,0)}
+function endAsk(){picked=null;$('ask').hidden=true}
+function field(t){$('q').value=t;$('qx').hidden=!t}
+const clearManual0=clearManual;clearManual=function(){clearManual0();endAsk();endSearch();field('');fixBar()};
+function stopAll(){Android.stopLocate();afterFix=false;req=null;busy(false)}
+function goHome(){
+  if(!fixed||was||pen)return;stopAll();clearManual();gps=false;
+  here=[fixed.lat,fixed.lon];
+  manual=L.marker(here,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:'<div class="pin">🏠</div>',iconSize:[30,30]})}).addTo(map);manual.home=true;
+  map.setView(here,15,{animate:false});msg('');fixBar();
+}
+function choosePlace(ll,label){
+  stopAll();if(routeLine)removeRoute();clearManual();gps=false;here=ll;
+  manual=L.circleMarker(here,{radius:11,color:'#10140a',weight:4,fillColor:'#c6f432',fillOpacity:1}).addTo(map);
+  map.setView(here,15,{animate:false});offer(label);
+}
+function offer(label){picked=here;field(label);$('qx').hidden=false;$('ask').hidden=false;msg('');fixBar();setTimeout(()=>{placeLoc();reveal()},0)}
+/* sul telefono la scheda in alto non deve coprire il segnaposto */
+function reveal(){if(wide.matches||$('run').hidden||!manual)return;const edge=$('rtop').getBoundingClientRect().bottom-$('map').getBoundingClientRect().top+34,y=map.latLngToContainerPoint(here).y;
+  if(y<edge)map.panBy([0,y-edge],{animate:false})}
+/* tasto destro o pressione lunga: la mappa ha già messo il segnaposto */
+map.on('contextmenu',()=>{if(was||pen||!manual)return;gps=false;offer('Punto sulla mappa')});
+$('aonce').onclick=()=>{endAsk();setTimeout(placeLoc,0)};
+$('asave').onclick=()=>{if(!picked)return;fixed={lat:picked[0],lon:picked[1],name:$('q').value};Android.setPref('home',JSON.stringify(fixed));goHome();msg('Partenza fissa salvata in questo browser')};
+$('fixgo').onclick=()=>{if(!atHome()){removeRoute();goHome()}else map.setView(here,16)};
+$('fixedit').onclick=()=>{$('q').focus();msg('Cerca la nuova partenza, oppure tieni premuto sulla mappa')};
+$('fixdel').onclick=()=>{fixed=null;Android.setPref('home','');clearManual();here=null;gps=true;locate();msg('Partenza fissa tolta')};
+/* ✕: annulla la scelta e torna alla partenza di prima */
+$('qx').onclick=()=>{const chosen=manual&&!manual.home;if(routeLine&&chosen)removeRoute();endSearch();field('');if(!chosen){endAsk();return}clearManual();if(fixed&&!gps)goHome();else{here=null;locate()}};
+const KINDS={venue:'Luogo',address:'Indirizzo',street:'Via',neighbourhood:'Zona',borough:'Zona',locality:'Paese',localadmin:'Comune',county:'Provincia',region:'Regione',country:'Stato'};
+function describe(f){
+  const p=f.properties||{},name=p.name||p.label||'Senza nome',town=p.localadmin||p.locality;
+  const sub=[KINDS[p.layer],town,p.county||p.region,p.country_a&&p.country_a!=='ITA'?p.country:''].filter((x,i,a)=>x&&x!==name&&a.indexOf(x)===i);
+  return{name,sub:sub.join(', '),label:town&&town!==name?name+', '+town:name,ll:[f.geometry.coordinates[1],f.geometry.coordinates[0]]};
+}
+function note(t){const p=document.createElement('p');p.textContent=t;$('hits').replaceChildren(p)}
+function search(){
+  const t=$('q').value.trim(),n=++qn;clearTimeout(qt);found=[];if(t.length<3){note('Scrivi almeno 3 lettere');return}
+  if(!Android.getKey()){note('Per cercare serve la chiave openrouteservice: accedi con Google in Altro.');return}
+  note('Cerco…');
+  Web.geocode(t,here||(fixed?[fixed.lat,fixed.lon]:null)).then(r=>{
+    if(n!==qn)return;const s=r.status;
+    if(s!==200){note(s===401||s===403?'Chiave non valida, controlla in Altro.':s===429?'Troppe ricerche, aspetta un minuto.':s===0?'Ricerca non raggiungibile, controlla la connessione.':'Ricerca non riuscita (errore '+s+').');return}
+    found=r.features.filter(f=>f.geometry&&Array.isArray(f.geometry.coordinates)).map(describe);
+    if(!found.length){note('Nessun risultato');return}
+    $('hits').replaceChildren(...found.map(h=>{const b=document.createElement('button'),a=document.createElement('b'),c=document.createElement('small');a.textContent=h.name;c.textContent=h.sub;b.append(a,c);b.onclick=()=>pickHit(h);return b}));
+  });
+}
+function pickHit(h){endSearch();$('q').blur();choosePlace(h.ll,h.label)}
+$('q').oninput=()=>{const t=$('q').value;$('qx').hidden=!t;if(!t){endSearch();return}$('rtop').classList.add('searching');$('hits').hidden=false;qn++;clearTimeout(qt);qt=setTimeout(search,450);placeLoc()};
+$('q').onfocus=()=>{if(!$('rtop').classList.contains('searching'))$('q').select()};
+$('q').onkeydown=e=>{if(e.key==='Escape'){$('qx').onclick();$('q').blur()}if(e.key==='Enter'){e.preventDefault();if(found.length)pickHit(found[0]);else search()}};
+/* il mirino usa la posizione del browser, finché non si torna alla partenza fissa */
+const myPlace0=myPlace;myPlace=function(){gps=true;if(manual&&routeLine)removeRoute();myPlace0();fixBar()};
+const generate0=generate;generate=function(){if(fixed&&!gps&&!manual)goHome();endAsk();endSearch();generate0()};
+function loadFixed(){fixed=readFixed();if(fixed)goHome();else{if(atHome())clearManual();fixBar()}}
 /* account Google: lettura del backup */
 $('gcard').innerHTML='<h3>I dati del telefono</h3><p id="wstate"></p>'
   +'<div id="wclient"><label class="f">Client ID Google (si inserisce una volta)<input type="text" id="wid" autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></label></div>'
@@ -936,9 +1002,9 @@ $('wsync').onclick=()=>{
 };
 let outArmed=false;
 $('wout').onclick=()=>{if(!outArmed){outArmed=true;$('wout').textContent='Tocca ancora per confermare';return}outArmed=false;$('wout').textContent='Esci e cancella i dati da questo browser';
-  Web.forget().then(()=>{removeRoute();renderKeys();profileCard();webState();$('wmsg').textContent='Dati cancellati da questo browser.'})};
+  Web.forget().then(()=>{removeRoute();loadFixed();renderKeys();profileCard();webState();$('wmsg').textContent='Dati cancellati da questo browser.'})};
 /* profilo, scarpe e diario si modificano dal telefono */
 new MutationObserver(()=>document.querySelectorAll('#pdata input,#pdata .seg button,#goal,#dshoe select,#ddiary input,#ddiary textarea,#ddiary button').forEach(e=>{if(!e.disabled)e.disabled=true}))
   .observe(document.body,{childList:true,subtree:true});
 $('pdata').querySelector('.mini').textContent='Si modifica dal telefono.';
-webState();tab('home');
+loadFixed();webState();tab('home');
