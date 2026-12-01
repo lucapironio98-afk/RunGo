@@ -10,7 +10,7 @@ function store(mode,f){return db().then(d=>new Promise((ok,no)=>{const t=d.trans
 let data={history:[],date:0},historyText='[]';
 function useData(d){data=d||{history:[],date:0};historyText=JSON.stringify(data.history)}
 /* impostazioni che sul sito restano quelle del browser */
-const LOCAL=['pending','tour','props','route','mapstyle','gkey','gtype','type','saved','cvoice','home'];
+const LOCAL=['pending','tour','props','route','mapstyle','gkey','gtype','type','saved','cvoice','home','gym_live'];
 function list(t){try{const a=JSON.parse(t);return Array.isArray(a)?a:[]}catch(e){return[]}}
 /* percorsi salvati: unione tra telefono e sito, rispettando quello che è stato tolto da una parte o dall'altra */
 function mergeSaved(phone,here,before){
@@ -61,7 +61,7 @@ async function sync(){
   if(!window.google){await loadGsi().catch(()=>{throw'Non riesco a caricare l\'accesso Google.'})}
   const t=await token();
   const f=JSON.parse(await drive(t,'?spaces=appDataFolder&orderBy=modifiedTime%20desc&fields=files(id)&q='+encodeURIComponent("name='rungo-backup.json'"))).files;
-  if(!f.length)throw'Non trovo nessun backup: nell\'app, in Altro, premi Salva ora.';
+  if(!f.length)throw'Non trovo nessun backup: nell\'app, in Altro, accedi con Google.';
   const body=await drive(t,'/'+encodeURIComponent(f[0].id)+'?alt=media');
   try{await importBackup(body)}catch(e){throw'Il backup trovato non si può leggere.'}
 }
@@ -108,8 +108,9 @@ window.Android={
   say:t=>{const s=window.speechSynthesis;if(!s)return;s.cancel();if(t){const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';s.speak(u)}},
   voiceSettings:()=>'{"voices":[],"name":"","pitch":1,"rate":1}',testVoice:nothing,
   circuit:nothing,
+  buzz:nothing,
   keepOn:on=>{try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>wake=w,nothing);else if(!on&&wake){wake.release();wake=null}}catch(e){}},
-  cloudInfo:()=>'{"account":"","ready":false}',googleLogin:nothing,googleLogout:nothing,backupNow:nothing,checkBackup:nothing,applyBackup:nothing
+  cloudInfo:()=>'{"account":"","state":"","last":0}',googleLogin:nothing,googleLogout:nothing,googleSwitch:nothing,syncNow:nothing,replaceBackup:nothing
 };
 window.Web={geocode,sync,forget,importBackup,mergeSaved,clientId,loadGsi,date:()=>data.date,count:()=>data.history.length,setClient:v=>lset('client',v.trim())};
 store('readonly',s=>s.get('backup')).then(useData,()=>{}).then(()=>{
