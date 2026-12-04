@@ -1133,7 +1133,7 @@ const HOW={
 'Plank laterale':['plank_laterale','fianchi e addome','Avambraccio sotto la spalla, piedi uno sull\'altro.','Solleva il bacino e tieni il corpo in linea.','Fermati quando il bacino scende, poi cambia lato.'],
 'Mountain climber':['mountain_climber','addome','Mani a terra sotto le spalle, corpo in linea.','Porta le ginocchia al petto alternandole.','Mantieni il bacino basso e respira.']};
 const iBtn=(name,from)=>HOW[name]?'<button class="info" aria-label="Come si fa: '+name+'" onclick="howOpen(\''+name+'\',\''+from+'\')">i</button>':'';
-const gxUrl=(n,i)=>'https://rungo.localhost/gx/'+n+i+'.webp';
+const gxUrl=(n,i)=>'gx/'+n+i+'.webp';
 let howTimer=0;
 /* fermo, va, fermo, torna: 3,6 secondi */
 function howFrame(ms){const t=ms%3600;return t<500?0:t<1600?Math.round((t-500)/1100*9):t<2100?9:Math.round((1-(t-2100)/1500)*9)}
