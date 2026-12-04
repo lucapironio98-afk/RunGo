@@ -814,7 +814,7 @@ textarea{width:100%;margin-top:4px;padding:13px;border-radius:12px;border:1px so
 .pl{flex:none;width:38px;height:38px;padding:0;border-radius:12px;background:var(--lime);color:var(--ink);font-weight:800;font-size:22px}.pl.on{background:var(--bg);color:var(--lime)}
 
 /* ---- sito ---- */
-#start .card.act:not(#gymcard),#sshoes,#sroute,#offer,#msg,#voice,#hgo,#del,#sadd,#sform,.shoe .row,#profile .shoe .row,#mgoogle{display:none!important}
+#del,#sadd,#sform,.shoe .row,#profile .shoe .row,#mgoogle{display:none!important}
 .websolo{display:none!important}
 #pdata :disabled,#goal:disabled,#dshoe select:disabled,#ddiary :disabled{opacity:.75;cursor:default}
 button,.item{cursor:pointer}
@@ -858,11 +858,11 @@ header:has(+ #home:not([hidden])){display:none!important}
     <div id="rmsg"></div></div>
   <div id="rcard" class="over" ontouchstart="swipeStart(event)" ontouchend="swipeEnd(event)" hidden>
     <div class="rh"><button onclick="choose(sel-1)" aria-label="Precedente">‹</button><div id="rinfo" onclick="routeMore()"><h3><span id="rname"></span> <em id="rsub"></em></h3><p id="rchips"></p><p id="rmore" hidden></p></div><button onclick="choose(sel+1)" aria-label="Successivo">›</button></div>
-    <div class="row"><button id="rdel" onclick="removeRoute()" aria-label="Togli">✕</button><button id="rstar" onclick="star()" aria-label="Salva"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button class="go" onclick="startRoute()">⤓ GPX per il telefono</button></div></div>
+    <div class="row"><button id="rdel" onclick="removeRoute()" aria-label="Togli">✕</button><button id="rstar" onclick="star()" aria-label="Salva"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button class="go" onclick="startRoute()">▶ Inizia</button><button onclick="download(props[sel])">⤓ GPX</button></div></div>
   <div id="dtop" class="over"><div class="dh"><b id="dkm">0 km</b><span id="dinfo"></span></div><div class="row"><button id="dexit" onclick="drawBack()">Esci</button><button id="dundo" onclick="drawUndo()">↶ Annulla punto</button></div></div>
   <div id="dcard" class="over">
     <div id="dpoints"><div class="rh"><div><h3>Tocca la mappa</h3><p id="dsub"></p></div></div><div class="row"><button id="dgpx" onclick="importGpx()">Importa un file GPX</button><button id="dloop" onclick="drawLoop()">Torna al via</button><button class="go" id="dok" onclick="drawFinish()">Fine</button></div></div>
-    <div id="dsave" hidden><label class="f">Nome del percorso<input type="text" id="dname" maxlength="40" autocomplete="off"></label><div id="dchips"></div><div class="row"><button id="dkeep" onclick="drawUse(false)">Salva</button><button class="go" id="dgo" onclick="drawUse(true)">⤓ GPX</button></div></div>
+    <div id="dsave" hidden><label class="f">Nome del percorso<input type="text" id="dname" maxlength="40" autocomplete="off"></label><div id="dchips"></div><div class="row"><button id="dkeep" onclick="drawUse(false)">Salva</button><button class="go" id="dgo" onclick="drawUse(true)">Inizia</button><button id="dgpx" onclick="drawUse(false);download(props[sel])">⤓ GPX</button></div></div>
   </div>
   <button id="mdraw" class="go" onclick="drawStart()" aria-label="Disegna percorso">✎</button>
   <button id="view" onclick="setFull(!full)" hidden></button><button id="loc" onclick="myPlace()" aria-label="La mia posizione"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button></div>
@@ -931,27 +931,27 @@ header:has(+ #home:not([hidden])){display:none!important}
   <input type="text" id="key" placeholder="Incolla la chiave" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
   <div class="row"><button class="go" id="ksave" onclick="saveKey()" disabled>Salva chiave</button></div>
   <p id="saved"></p></div>
-  <div class="card websolo"><h3>Come funziona l'app</h3><div class="row"><button onclick="tourStart()">Rivedi il tutorial</button></div></div>
-  <div class="card websolo"><h3>Notifiche</h3>
+  <div class="card"><h3>Come funziona l'app</h3><div class="row"><button onclick="tourStart()">Rivedi il tutorial</button></div></div>
+  <div class="card"><h3>Notifiche</h3>
   <p id="nstate"></p>
   <div class="row"><button onclick="Android.appSettings()">Apri impostazioni dell'app</button></div></div>
-  <div class="card websolo"><h3>Pausa automatica</h3>
+  <div class="card"><h3>Pausa automatica</h3>
   <p><label><input type="checkbox" id="auto" onchange="Android.setAuto(this.checked)"> Ferma il tempo quando ti fermi</label></p></div>
   <div class="card"><h3>Mappa</h3>
   <p>Stile</p><select id="mstyle" onchange="saveMapStyle()"><option value="night">Notte</option><option value="light">Chiara outdoor</option><option value="google" id="mgoogle">Google (serve la chiave)</option></select></div>
-  <div class="card websolo"><h3>Mappa Google</h3>
+  <div class="card"><h3>Mappa Google</h3>
   <p>Facoltativa. Incolla la chiave con Maps JavaScript API attiva, poi lo stile Google compare in Mappa.</p>
   <input type="text" id="gkey" placeholder="Chiave Google Maps" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
   <p>Tipo di mappa</p><select id="gtype" onchange="saveType()"><option value="roadmap">Stradale</option><option value="hybrid">Satellite con nomi</option><option value="satellite">Satellite</option><option value="terrain">Rilievo</option></select>
   <div class="row"><button class="go" id="gsave" onclick="saveGoogle()" disabled>Salva chiave Google</button></div>
   <p id="gstatus"></p></div>
-  <div class="card websolo"><h3>Voce</h3>
+  <div class="card"><h3>Voce</h3>
   <p>Scegli la voce</p><select id="vname" onchange="tryVoice()"></select>
   <p>Tono <small>(a sinistra più grave)</small></p><input type="range" id="vpitch" min="0.7" max="1.2" step="0.05" onchange="tryVoice()">
   <p>Velocità</p><input type="range" id="vrate" min="0.8" max="1.2" step="0.05" onchange="tryVoice()">
   <div class="row"><button onclick="tryVoice()">Prova la voce</button></div>
   <p>Le voci "online" richiedono internet anche durante la corsa. Le modifiche valgono dalla corsa successiva.</p></div>
-  <div class="card websolo"><h3>Schermo spento</h3>
+  <div class="card"><h3>Schermo spento</h3>
   <p>Sui Samsung: Impostazioni, App, RunGo, Batteria, scegli "Senza restrizioni". Evita che il telefono fermi il tracciamento.</p>
   <p>Controlla sempre il percorso proposto prima di partire: può includere strade trafficate, senza marciapiede o poco illuminate.</p></div>
 </section>
@@ -972,7 +972,7 @@ header:has(+ #home:not([hidden])){display:none!important}
     <div class="row"><button class="go" id="cxpause" onclick="circuitToggle()">Pausa</button><button id="cxalt" onclick="circuitAlt()" hidden>Pausa</button><button id="cxskip" onclick="nextStep()">Salta ›</button></div>
   </div>
 </div>
-<nav><button id="n-home" class="on" onclick="tab('home')"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button id="n-routes" onclick="tab('routes')"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Percorsi</button><button id="n-run" onclick="tab('run')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Circuiti</button><button id="n-prog" onclick="tab('prog')"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>Progressi</button><button id="n-set" onclick="tab('set')"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Altro</button></nav>
+<nav><button id="n-home" class="on" onclick="tab('home')"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button><button id="n-routes" onclick="tab('routes')"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Percorsi</button><button id="n-run" onclick="tab('run')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Avvia</button><button id="n-prog" onclick="tab('prog')"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>Progressi</button><button id="n-set" onclick="tab('set')"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Altro</button></nav>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade

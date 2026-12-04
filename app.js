@@ -1556,7 +1556,6 @@ if(!was){restoreRoute();tab('home');locate();diaryAsk();tourFirst();gymResume()}
 
 /* ---- adattamenti del sito ---- */
 const wide=window.matchMedia('(min-width:900px)');
-const show0=show;show=function(n){show0(n);if(n==='run')$('title').textContent='Circuiti'};
 /* col mouse "tieni premuto" è il tasto destro */
 const msg0=msg;msg=function(t){msg0(window.matchMedia('(pointer:fine)').matches?t.replace(/tieni premuto/g,'clicca col tasto destro').replace(/Tieni premuto/g,'Clicca col tasto destro'):t)};
 /* il percorso passa al telefono come file GPX */
@@ -1572,8 +1571,36 @@ function download(p){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
   msg('File GPX scaricato. Sul telefono: Percorsi, Disegna percorso, Importa un file GPX.');
 }
-startRoute=function(){download(props[sel])};
-const drawUse0=drawUse;drawUse=function(go){if(!pen||!pen.done)return;drawUse0(false);if(go)download(props[sel]);fixBar()};
+/* l'attività sul sito è una simulazione: niente GPS, otto volte più veloce, non viene salvata */
+(()=>{
+  const A=window.Android,K=8,V=2.78;let d=null,P=null;
+  function pts(){
+    try{const r=JSON.parse(A.route());if(r&&r.coords&&r.coords.length>1)return r.coords.map(c=>[+c[0],+c[1]])}catch(e){}
+    let c=typeof here!=='undefined'&&here?here:map.getCenter();c=Array.isArray(c)?c:[c.lat,c.lng];
+    const o=[];for(let i=0;i<=60;i++){const a=i/60*2*Math.PI;o.push([c[0]+Math.sin(a)*.0014,c[1]+(Math.cos(a)-1)*.0018])}return o;
+  }
+  function build(){
+    const q=pts(),cum=[0],kx=111320*Math.cos(q[0][0]*Math.PI/180),ky=110540;
+    for(let i=1;i<q.length;i++)cum.push(cum[i-1]+Math.hypot((q[i][1]-q[i-1][1])*kx,(q[i][0]-q[i-1][0])*ky));
+    return {q,cum,total:cum[cum.length-1]};
+  }
+  function at(m){
+    const {q,cum,total}=P;m=Math.min(m,total);let i=1;while(i<cum.length-1&&cum[i]<m)i++;
+    const f=cum[i]===cum[i-1]?0:(m-cum[i-1])/(cum[i]-cum[i-1]);return [q[i-1][0]+(q[i][0]-q[i-1][0])*f,q[i-1][1]+(q[i][1]-q[i-1][1])*f];
+  }
+  const el=()=>d.acc+(d.paused?0:(Date.now()-d.t0)*K);
+  A.start=t=>{P=build();d={type:t,acc:0,t0:Date.now(),paused:false}};
+  A.pause=()=>{if(d&&!d.paused){d.acc=el();d.paused=true}};
+  A.resume=()=>{if(d&&d.paused){d.t0=Date.now();d.paused=false}};
+  A.stop=()=>{d=null;return false};
+  A.state=seen=>{
+    if(!d)return '{"type":"run","active":false,"paused":false,"voice":false,"ms":0,"meters":0,"points":[],"count":0}';
+    const ms=el(),m=Math.min(ms/1000*V,P.total),n=Math.floor(m/5)+1,out=[];
+    for(let i=Math.max(0,+seen||0);i<n;i++){const p=at(i*5);out.push([p[0],p[1],i?0:1,Math.round(i*5/V*1000),i*5,50])}
+    return JSON.stringify({type:d.type,active:true,paused:d.paused,voice:false,ms:Math.round(ms),meters:m,points:out,count:n,pos:at(m),pace:Math.round(1000/V),next:'Simulazione senza GPS'});
+  };
+  const m1=msg;msg=function(t){m1(String(t).replace('Attività troppo breve, non salvata','Simulazione: sul sito l\'attività non viene salvata'))};
+})();
 /* Home su due colonne quando c'è spazio, e invito ad accedere se non ci sono ancora dati */
 const home0=home_;home_=function(){
   home0();const H=$('home');
