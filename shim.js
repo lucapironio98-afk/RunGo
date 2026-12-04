@@ -108,7 +108,7 @@ window.Android={
   say:t=>{const s=window.speechSynthesis;if(!s)return;s.cancel();if(t){const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';s.speak(u)}},
   voiceSettings:()=>'{"voices":[],"name":"","pitch":1,"rate":1}',testVoice:nothing,
   circuit:nothing,
-  buzz:nothing,
+  buzz:nothing,restDone:nothing,
   keepOn:on=>{try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>wake=w,nothing);else if(!on&&wake){wake.release();wake=null}}catch(e){}},
   cloudInfo:()=>'{"account":"","state":"","last":0}',googleLogin:nothing,googleLogout:nothing,googleSwitch:nothing,syncNow:nothing,replaceBackup:nothing
 };
